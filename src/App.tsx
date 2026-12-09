@@ -323,9 +323,14 @@ export default function App() {
 
   useEffect(() => {
     let live = true
+    let unfollow = () => {}
     connect()
       .then(async host => {
-        document.documentElement.classList.toggle('dark', host.theme === 'dark')
+        // The member, or the OS under the System theme, can switch while the page is open.
+        const applyTheme = (theme: 'light' | 'dark') =>
+          document.documentElement.classList.toggle('dark', theme === 'dark')
+        applyTheme(host.theme)
+        unfollow = host.onThemeChange(applyTheme)
         if (live) setCtx(host)
         const loaded = await loadModel(host, p => live && setProgress(p))
         if (!live) return
@@ -337,6 +342,7 @@ export default function App() {
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)))
     return () => {
       live = false
+      unfollow()
     }
   }, [])
 

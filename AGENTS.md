@@ -40,6 +40,10 @@ about the OWOX plugin contract.
   state, as spelled, since the list compares exact strings and a folded member keeps only one. Where the endpoint is missing or
   refused, the bundled list is kept and custom marts get one card per connector name with initials,
   as before.
+- The theme follows the host live: `ctx.theme` on open, then `ctx.onThemeChange` (SDK 0.47+). Every
+  colour that differs by theme is a token on `:root` and `:root.dark` in `src/styles.css`; components
+  read the token and carry no `.dark` rule of their own. The page paints no background, so the
+  host's panel shows through in both themes.
 - No persistent storage: `plugin.json` declares no `collections`, and the sandbox has no
   localStorage/IndexedDB/cookies. State lives in memory for the session only.
 

@@ -9,6 +9,14 @@
   --border: oklch(0.922 0 0);
   --primary: oklch(0.6179 0.2295 250.87);
   --primary-foreground: oklch(0.985 0 0);
+  /* A block's panel, its solid twin under the title, and the tile behind its icon and count. */
+  --band: color-mix(in oklab, var(--muted) 50%, transparent);
+  --band-solid: color-mix(in oklab, var(--muted) 50%, var(--background));
+  --band-line: var(--border);
+  --chip: color-mix(in oklab, var(--border) 75%, transparent);
+  /* The palette's fourth row: pale enough to read as a track, not a status. */
+  --loadbar: #cee2f7;
+  --loadbar-done: #d9eed7;
 }
 
 :root.dark {
@@ -19,12 +27,17 @@
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
   --border: oklch(0.269 0 0);
+  --band: color-mix(in oklab, white 4%, transparent);
+  --band-solid: color-mix(in oklab, white 4%, var(--background));
+  --band-line: var(--band);
+  --chip: color-mix(in oklab, white 8%, transparent);
+  --loadbar: oklch(0.42 0.08 250);
+  --loadbar-done: oklch(0.45 0.08 145);
 }
 
 * { box-sizing: border-box; }
-/* The ground is the host's, not ours. It rounds the frame this page sits in, and an opaque
-   background here paints a square corner straight over that rounding. `--background` stays: the
-   hint bubbles use it as their text colour. */
+/* The ground is the host's panel, so the page matches it in either theme. `--background` stays:
+   the hint bubbles use it as their text colour. */
 html, body { background: transparent; }
 body { margin: 0; color: var(--foreground); }
 /* A tooltip anchored on a right-hand card reaches past the content edge, and a hidden one is still
@@ -93,11 +106,10 @@ body { margin: 0; color: var(--foreground); }
 .dm-band {
   position: relative;
   border-radius: 0.375rem;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in oklab, var(--muted) 50%, transparent);
+  border-bottom: 1px solid var(--band-line);
+  background: var(--band);
   padding: 0.75rem 1rem 1rem;
 }
-:root.dark .dm-band { background: color-mix(in oklab, white 4%, transparent); border-bottom-color: color-mix(in oklab, white 4%, transparent); }
 
 /* Wraps: the toolbar has a search box and three filter menus, and unwrapped they hold the header —
    and so the whole band and its card grid — wider than a narrow viewport. */
@@ -110,10 +122,9 @@ body { margin: 0; color: var(--foreground); }
 .dm-band-icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 1.75rem; height: 1.75rem; border-radius: 0.25rem;
-  background: color-mix(in oklab, var(--border) 75%, transparent);
+  background: var(--chip);
   color: var(--foreground);
 }
-:root.dark .dm-band-icon { background: color-mix(in oklab, white 8%, transparent); }
 /*
  * The words themselves mask the line, and nothing more.
  *
@@ -127,18 +138,14 @@ body { margin: 0; color: var(--foreground); }
  */
 .dm-band-title {
   margin: 0; padding: 0.125rem 0.3125rem; font-size: 0.9375rem; font-weight: 500; line-height: 1;
-  background: color-mix(in oklab, color-mix(in oklab, var(--muted) 50%, var(--background)) 90%, transparent);
+  background: color-mix(in oklab, var(--band-solid) 90%, transparent);
   border-radius: 0.25rem;
-}
-:root.dark .dm-band-title {
-  background: color-mix(in oklab, color-mix(in oklab, white 4%, var(--background)) 90%, transparent);
 }
 /* Same fill as the title's icon tile beside it, so the two read as one header. */
 .dm-band-count {
   font-size: 0.75rem; padding: 0.0625rem 0.4375rem;
-  background: color-mix(in oklab, var(--border) 75%, transparent);
+  background: var(--chip);
 }
-:root.dark .dm-band-count { background: color-mix(in oklab, white 8%, transparent); }
 /* Beside the count: a bare glyph in the grey of the chrome around it, darkening under the
    pointer. No border, no fill — a mark you can press, not a button drawn as one. A `button` with
    no rule of its own gets the browser's, which is exactly the border and fill this must not have. */
@@ -162,9 +169,7 @@ body { margin: 0; color: var(--foreground); }
 .dm-band-fold-open { rotate: 180deg; }
 /* Wider than the 0.75rem it was: the lines between cards need room to be followed. */
 /* A folded block: one bar where its cards will be, so the page keeps its shape while it reads.
-   Named for the bar, not for what it measures — `.dm-progress` is a tone, and was once both.
-   Both fills are the palette's fourth row, which is pale enough to read as a track rather than
-   as a status. */
+   Named for the bar, not for what it measures — `.dm-progress` is a tone, and was once both. */
 .dm-loadbar {
   height: 0.625rem; border-radius: 999px;
   background: color-mix(in oklab, var(--muted-foreground) 12%, transparent);
@@ -172,11 +177,11 @@ body { margin: 0; color: var(--foreground); }
 }
 .dm-loadbar span {
   display: block; height: 100%; border-radius: inherit;
-  background: #cee2f7;
+  background: var(--loadbar);
   transition: width 240ms ease-out, background 240ms ease-out;
 }
 /* Full, and green for the moment before the block opens. */
-.dm-loadbar-done span { background: #d9eed7; }
+.dm-loadbar-done span { background: var(--loadbar-done); }
 /* A card grows out of a point when it arrives and collapses back into one when it stops matching.
    Only `scale` and `opacity`: neither touches layout, so its neighbours do not shuffle around it,
    the canvas keeps its size, and the observer that redraws every line stays quiet while it moves.
@@ -443,13 +448,12 @@ button.dm-mark { cursor: pointer; }
 .dm-add {
   align-items: center; justify-content: center; gap: 0.375rem;
   border-style: dashed;
-  /* White, one tenth transparent: the lines crossing beneath stay faintly visible without
-     showing through the label. */
-  background: rgb(255 255 255 / 0.9);
+  /* The card's own fill, one tenth transparent: the lines crossing beneath stay faintly visible
+     without showing through the label. */
+  background: color-mix(in oklab, var(--card) 90%, transparent);
   color: var(--muted-foreground); font: inherit; font-size: 0.8125rem; text-decoration: none;
   min-height: 5rem; text-align: center;
 }
-:root.dark .dm-add { background: color-mix(in oklab, var(--card) 90%, transparent); }
 .dm-add:hover { color: var(--foreground); border-color: var(--muted-foreground); }
 .dm-add .dm-muted { font-size: 0.6875rem; }
 
@@ -461,7 +465,6 @@ button.dm-mark { cursor: pointer; }
 /* An exit wires to the Data Marts block rather than to each card, because it reads all of them.
    The lit block therefore means every card in it, not none of them. */
 .dm-canvas.focused .dm-band.lit .dm-node { opacity: 1; }
-/* Adding a card and loading the rest stay available whatever is selected. */
 /* Adding a card and loading the rest stay available whatever is selected: above every other card
    and every line, and never dimmed with them. */
 .dm-add, .dm-canvas.focused .dm-add { z-index: 4; opacity: 0.9; }
