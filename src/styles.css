@@ -14,7 +14,8 @@
   --band-solid: color-mix(in oklab, var(--muted) 50%, var(--background));
   --band-line: var(--border);
   --chip: color-mix(in oklab, var(--border) 75%, transparent);
-  /* The palette's fourth row: pale enough to read as a track, not a status. */
+  /* The palette's fourth row: quiet enough to read as a track, not a status. Dark uses deeper
+     shades of the same two hues. */
   --loadbar: #cee2f7;
   --loadbar-done: #d9eed7;
 }

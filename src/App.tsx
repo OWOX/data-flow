@@ -330,8 +330,9 @@ export default function App() {
         const applyTheme = (theme: 'light' | 'dark') =>
           document.documentElement.classList.toggle('dark', theme === 'dark')
         applyTheme(host.theme)
+        if (!live) return
         unfollow = host.onThemeChange(applyTheme)
-        if (live) setCtx(host)
+        setCtx(host)
         const loaded = await loadModel(host, p => live && setProgress(p))
         if (!live) return
         setModel(loaded)
